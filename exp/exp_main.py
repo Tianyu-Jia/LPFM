@@ -20,6 +20,18 @@ from scipy.optimize import curve_fit
 
 warnings.filterwarnings('ignore')
 
+class PeriodMLP(nn.Module):
+        def __init__(self, period_len, hidden_dim=64):
+            super(PeriodMLP, self).__init__()
+            self.net = nn.Sequential(
+                nn.Linear(period_len, hidden_dim),
+                nn.ReLU(),
+                nn.Linear(hidden_dim, period_len)
+            )
+
+        def forward(self, x):
+            return self.net(x)
+        
 
 class Exp_Main(Exp_Basic):
     def __init__(self, args):
@@ -49,6 +61,7 @@ class Exp_Main(Exp_Basic):
 
         channel_mask = np.concatenate(channel_mask, axis=0).T
         # print(channel_mask)
+        # exit()
         return torch.tensor(channel_mask).to(self.device)
 
     def _get_long_patterns(self, val_test_len=0):
@@ -77,11 +90,12 @@ class Exp_Main(Exp_Basic):
             amps[0] = 0.0
             top_index = torch.argmax(amps)
             period = data.shape[0] // top_index
-            # print('period', i,  period.item())
-
-        Q_l = period.item()
+    
+        Q_l = self.args.n*period.item()
+       
         self.args.Q_l = Q_l
         data = data[:int(data.shape[0]/Q_l)*Q_l]
+        
         data = data.reshape(-1, Q_l, n)
 
         if data.shape[0]>=2:
@@ -95,6 +109,8 @@ class Exp_Main(Exp_Basic):
                 
             W = np.concatenate(W, axis=0)
             W = torch.tensor(W)
+            # print(W.shape)
+            # exit()
 
             num = int(np.ceil(val_test_len / (self.args.Q_s * Q_l))) + 1
             res = []
@@ -107,11 +123,12 @@ class Exp_Main(Exp_Basic):
                     Y = Y + torch.mean(X, dim=0,keepdim=True)
                     res_c.append(Y.reshape(1,-1))
                     X = Y
-                res_c = np.concatenate(res_c, axis=0) 
+                res_c =  np.concatenate(res_c, axis=0) 
                 res.append(res_c.reshape(-1, Q_l, 1))
         
-            res_ = np.concatenate(res, axis=-1) 
-            res = np.concatenate([data, res_], axis=0) 
+            res_ =  np.concatenate(res, axis=-1) 
+            res = np.concatenate([data, res_], axis=0)
+            res = res.reshape(-1,int(Q_l/self.args.n), self.args.enc_in)
         else:
             num = int(np.ceil(val_test_len / (self.args.Q_s * Q_l))) + 1
             res = []
@@ -128,10 +145,8 @@ class Exp_Main(Exp_Basic):
      
             res_ = np.concatenate(res, axis=-1) 
             res = np.concatenate([data, res_], axis=0)
-
         return torch.tensor(res).to(self.device)
       
-
 
     def _build_model(self):
         self.args.channel_mask = self._detect_annual_periodicity()
@@ -194,7 +209,7 @@ class Exp_Main(Exp_Basic):
                             outputs = self.model(batch_x, index)
                         elif any(substr in self.args.model for substr in
                                  {'Linear', 'TST'}):
-                            outputs = self.model(batch_x, index)
+                            outputs = self.model(batch_x)
                         else:
                             if self.args.output_attention:
                                 outputs = self.model(batch_x, batch_x_mark, dec_inp, batch_y_mark)[0]
@@ -204,7 +219,7 @@ class Exp_Main(Exp_Basic):
                     if any(substr in self.args.model for substr in {'LP', 'CycleNet'}):
                         outputs = self.model(batch_x, index)
                     elif any(substr in self.args.model for substr in {'Linear', 'TST'}):
-                        outputs = self.model(batch_x, index)
+                        outputs = self.model(batch_x)
                     else:
                         if self.args.output_attention:
                             outputs = self.model(batch_x, batch_x_mark, dec_inp, batch_y_mark)[0]
@@ -278,7 +293,7 @@ class Exp_Main(Exp_Basic):
                             outputs = self.model(batch_x, index)
                         elif any(substr in self.args.model for substr in
                                  {'Linear', 'TST'}):
-                            outputs = self.model(batch_x, index)
+                            outputs = self.model(batch_x)
                         else:
                             if self.args.output_attention:
                                 outputs = self.model(batch_x, batch_x_mark, dec_inp, batch_y_mark)[0]
@@ -294,7 +309,7 @@ class Exp_Main(Exp_Basic):
                     if any(substr in self.args.model for substr in {'LP', 'CycleNet'}):
                         outputs = self.model(batch_x, index)
                     elif any(substr in self.args.model for substr in {'Linear', 'TST'}):
-                        outputs = self.model(batch_x, index)
+                        outputs = self.model(batch_x)
                     else:
                         if self.args.output_attention:
                             outputs = self.model(batch_x, batch_x_mark, dec_inp, batch_y_mark)[0]
@@ -370,6 +385,7 @@ class Exp_Main(Exp_Basic):
         folder_path = './test_results/' + setting + '/'
         if not os.path.exists(folder_path):
             os.makedirs(folder_path)
+        
 
         self.model.eval()
         with torch.no_grad():
@@ -402,7 +418,7 @@ class Exp_Main(Exp_Basic):
                     if any(substr in self.args.model for substr in {'LP','CycleNet'}):
                         outputs = self.model(batch_x, index)
                     elif any(substr in self.args.model for substr in {'Linear', 'TST'}):
-                        outputs = self.model(batch_x, index)
+                        outputs = self.model(batch_x)
                     else:
                         if self.args.output_attention:
                             outputs = self.model(batch_x, batch_x_mark, dec_inp, batch_y_mark)[0]
@@ -424,12 +440,12 @@ class Exp_Main(Exp_Basic):
                 trues.append(true)
                 # inputx.append(batch_x.detach().cpu().numpy())
                 
-                if i % 20 == 0:
+                if i % 1 == 0:
                     for j in range(self.args.enc_in):
                         input = batch_x.detach().cpu().numpy()
                         gt = np.concatenate((input[0, :, j], true[0, :, j]), axis=0)
                         pd = np.concatenate((input[0, :, j], pred[0, :, j]), axis=0)
-                        visual(gt, pd, os.path.join(folder_path, str(i) + '_' +str(j) + '.pdf'))
+                        # visual(gt, pd, os.path.join(folder_path, str(i) + '_' +str(j) + '.pdf'))
                         # np.savetxt(os.path.join(folder_path, str(i) +'_'+str(j) + '.txt'), pd)
                         # np.savetxt(os.path.join(folder_path, str(i) +'_'+str(j) + 'true.txt'), gt)
 
@@ -501,7 +517,7 @@ class Exp_Main(Exp_Basic):
                             outputs = self.model(batch_x, index)
                         elif any(substr in self.args.model for substr in
                                  {'Linear', 'TST'}):
-                            outputs = self.model(batch_x, index)
+                            outputs = self.model(batch_x)
                         else:
                             if self.args.output_attention:
                                 outputs = self.model(batch_x, batch_x_mark, dec_inp, batch_y_mark)[0]

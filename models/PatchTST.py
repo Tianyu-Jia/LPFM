@@ -85,7 +85,7 @@ class Model(nn.Module):
 
 
     
-    def forward(self, x, index):           # x: [Batch, Input length, Channel]
+    def forward(self, x):           # x: [Batch, Input length, Channel]
         if self.decomposition:
             res_init, trend_init = self.decomp_module(x)
             res_init, trend_init = res_init.permute(0,2,1), trend_init.permute(0,2,1)  # x: [Batch, Channel, Input length]

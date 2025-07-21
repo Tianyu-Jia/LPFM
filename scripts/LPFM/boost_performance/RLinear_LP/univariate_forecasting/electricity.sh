@@ -5,13 +5,10 @@ data_path_name=electricity.csv
 model_id_name=Electricity
 data_name=custom
 
-
-model_type='linear'
 seq_len=96
-for pred_len in  720 
+for pred_len in  336 720 1440 2160 
 do
 for random_seed in 2021
-# for random_seed in 2024 2025 2026 2027 2028
 do
     python -u run.py \
       --is_training 1 \
@@ -27,7 +24,6 @@ do
       --enc_in 1 \
       --Q_s 96 \
       --threshold 0.05\
-      --model_type $model_type \
       --train_epochs 30 \
       --patience 10 \
       --itr 1 --batch_size 128 --learning_rate 0.01 --random_seed $random_seed

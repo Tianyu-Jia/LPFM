@@ -97,7 +97,7 @@ def visual(true, preds, name='./pic/test.pdf'):
     if preds is not None:
         plt.plot(preds, label='Prediction', linewidth=2)
     
-    plt.legend()
+    plt.legend(loc='upper right')
     plt.savefig(name, bbox_inches='tight')
 
 def test_params_flop(model,x_shape):

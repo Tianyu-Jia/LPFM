@@ -37,6 +37,7 @@ parser.add_argument('--pred_len', type=int, default=96, help='prediction sequenc
 parser.add_argument('--Q_s', type=int, default=24, help='cycle length for LP')
 parser.add_argument('--T_year', type=int, default=8760, help='the total number of time points within a year')
 parser.add_argument('--threshold', type=float, default=0.6, help='a predefined R² value to determine whether a channel exhibits a significant annual cycle.')
+parser.add_argument('--n', type=int, default=1, help='multiplier of the dominant period to ensure stable least squares estimation')
 
 # CycleNet.
 parser.add_argument('--cycle', type=int, default=24, help='cycle length for CycleNet')

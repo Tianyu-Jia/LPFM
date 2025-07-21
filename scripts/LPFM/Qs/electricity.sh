@@ -9,7 +9,7 @@ data_name=custom
 seq_len=96
 for pred_len in 336 720 1440 2160 
 do
-for Q_s in 24 48 96 144
+for Q_s in 24 48 96 120
 do
 for random_seed in 2021
 do
@@ -27,11 +27,10 @@ do
       --enc_in 1 \
       --Q_s $Q_s \
       --threshold 0.05\
-      --model_type $model_type \
       --train_epochs 30 \
       --patience 10 \
       --use_revin 0\
-      --itr 1 --batch_size 128 --learning_rate 0.01 --random_seed $random_seed
+      --itr 1 --batch_size 128 --learning_rate 0.005 --random_seed $random_seed
 done
 done
 done

@@ -1,14 +1,14 @@
-model_name=CycleNet_LP
+model_name=LPFM
 
 root_path_name=./dataset/
-data_path_name=electricity.csv
-model_id_name=Electricity
+data_path_name=Weather_dataset.csv
+model_id_name=Weather_dataset
 data_name=custom
 
 
-model_type='linear'
+
 seq_len=96
-for pred_len in 1440
+for pred_len in 336 720 1440 2160
 do
 for random_seed in 2021
 do
@@ -20,17 +20,17 @@ do
       --model $model_name \
       --data $data_name \
       --features S \
-      --target 'OT'\
+      --target 'temperature'\
       --seq_len $seq_len \
       --pred_len $pred_len \
       --enc_in 1 \
-      --Q_s 96 \
-      --cycle 168 \
+      --Q_s 120 \
+      --n 4 \
       --threshold 0.05\
-      --model_type $model_type \
       --train_epochs 30 \
       --patience 10 \
-      --itr 1 --batch_size 128 --learning_rate 0.01 --random_seed $random_seed
+      --use_revin 0\
+      --itr 1 --batch_size 256 --learning_rate 0.01 --random_seed $random_seed
 done
 done
 

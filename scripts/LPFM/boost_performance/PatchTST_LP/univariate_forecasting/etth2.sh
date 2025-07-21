@@ -1,11 +1,3 @@
-if [ ! -d "./logs" ]; then
-    mkdir ./logs
-fi
-
-if [ ! -d "./logs/LongForecasting" ]; then
-    mkdir ./logs/LongForecasting
-fi
-
 model_name=PatchTST_LP
 
 root_path_name=./dataset/
@@ -15,7 +7,7 @@ data_name=ETTh2
 
 
 seq_len=96
-for pred_len in 1440 
+for pred_len in 336 720 1440 2160 
 do
 for random_seed in 2021
 do
@@ -44,6 +36,6 @@ do
       --Q_s 24 \
       --train_epochs 10\
       --lradj 'type3'\
-      --itr 1 --batch_size 128 --learning_rate 0.001 >logs/LongForecasting/$model_name'_'$model_id_name'_'$seq_len'_'$pred_len.log 
+      --itr 1 --batch_size 128 --learning_rate 0.001 
 done
 done

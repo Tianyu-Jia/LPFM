@@ -28,6 +28,6 @@ do
       --train_epochs 30 \
       --patience 10 \
       --use_revin 0\
-      --itr 1 --batch_size 128 --learning_rate 0.01 --random_seed $random_seed
+      --itr 1 --batch_size 128 --learning_rate 0.005 --random_seed $random_seed
 done
 done

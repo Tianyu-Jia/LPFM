@@ -1,7 +1,7 @@
 # LPFM
 
 ## Introduction
-LPFM introduces a **global long-term pattern extraction and prediction** approach to tackle the challenges of long-term time series forecasting (LTSF). By leveraging downsampling and seasonal-trend decomposition, LPFM captures extensive temporal dependencies that traditional fixed-length sliding windows struggle with. To predict future patterns, LPFM adapts to dynamic variations in long-term patterns using least squares regression. Then, we introduce a residual learning technique to model the residual components of long-term patterns, enhancing prediction robustness and accuracy. Compared to existing models, LPFM efficiently integrates global and local patterns, making it more adaptable to complex real-world scenarios.
+In this work, we propose the Long-term Pattern Forecasting Model (LPFM), a simple yet effective beyond-window model that explicitly extracts historical patterns and adapts to the evolving dynamics of long-term patterns. LPFM integrates global long-term patterns into the forecasting process while preserving short-term temporal dependencies through residual learning. Compared to existing models, LPFM efficiently integrates global and local patterns, making it more adaptable to complex real-world scenarios.
 
 ![framework](fig/framework.jpg)
 
@@ -30,7 +30,7 @@ All the 6 datasets are available from the following sources:
 
 The ETTh1, ETTh2, ETTm1, ETTm2, and Electricity datasets: Available at the [Google Driver](https://drive.google.com/drive/folders/1ZOYpTUa82_jCcxIdTmyr0LXQfvaM9vIy) provided by Autoformer.
 
-The Weather dataset: Available on [Kaggle](https://www.kaggle.com/datasets/parthdande/timeseries-weather-dataset).
+The Climate dataset: Available on [Kaggle](https://www.kaggle.com/datasets/parthdande/timeseries-weather-dataset).
 
 Ensure that the datasets are downloaded and stored in the correct directories before running experiments.
 

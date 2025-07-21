@@ -69,12 +69,16 @@ class Model(nn.Module):
     def forward(self, x, index):
         removed_long_patterns = self.long_patterns_selector(index, self.seq_len)
         mean = torch.mean(removed_long_patterns, dim=1, keepdim=True)
-        removed_long_patterns = self.channel_mask * (removed_long_patterns - mean)
+        if self.use_revin:
+            removed_long_patterns = self.channel_mask * (removed_long_patterns - mean)
+        else:
+            removed_long_patterns = self.channel_mask * removed_long_patterns
         x = x - removed_long_patterns 
 
         if self.use_revin:
             seq_mean = torch.mean(x, dim=1, keepdim=True)
-            x = x - seq_mean
+            seq_var = torch.var(x, dim=1, keepdim=True) + 1e-5
+            x = (x - seq_mean) / torch.sqrt(seq_var)
 
         cycle_index = index % self.cycle_len
         x = x - self.cycleQueue(cycle_index, self.seq_len)
@@ -85,10 +89,13 @@ class Model(nn.Module):
         y = y + self.cycleQueue(cycle_index, self.pred_len)
         
         restored_long_patterns = self.long_patterns_selector(index + self.seq_len, self.pred_len)
-        restored_long_patterns = self.channel_mask * (restored_long_patterns - mean)
+        if self.use_revin:
+            restored_long_patterns = self.channel_mask * (restored_long_patterns - mean)
+        else:
+            restored_long_patterns = self.channel_mask * restored_long_patterns
         y = y + restored_long_patterns 
         
         if self.use_revin:
-            y = y + seq_mean
+            y = y * torch.sqrt(seq_var) + seq_mean
 
         return y

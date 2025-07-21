@@ -2,6 +2,8 @@ from matplotlib import pyplot as plt
 import numpy as np
 import torch
 import torch.nn as nn
+from scipy.interpolate import interp1d
+
 
 class LongPatternSelecor(torch.nn.Module):
     def __init__(self, long_patterns, Q_s, Q_l, channel_size):
@@ -9,7 +11,8 @@ class LongPatternSelecor(torch.nn.Module):
         self.Q_s = Q_s
         self.Q_l = Q_l
         self.channel_size = channel_size
-        self.long_patterns = long_patterns.repeat(1, 1, Q_s).reshape(-1, channel_size)
+        long_patterns = long_patterns.repeat(1, 1, Q_s)
+        self.long_patterns = long_patterns.reshape(-1, channel_size)
 
     def forward(self, index, length):
         gather_index = (index.view(-1, 1) + torch.arange(length, device=index.device).view(1, -1)) 
@@ -33,15 +36,22 @@ class Model(nn.Module):
         self.long_patterns_selector = LongPatternSelecor(long_patterns=self.long_patterns, Q_s=self.Q_s, Q_l=self.Q_l, channel_size=self.enc_in)
         
         self.model = nn.Linear(self.seq_len, self.pred_len)
-    
-  
+
+        self.pattern_adjuster = nn.Sequential(
+            nn.Linear(self.enc_in, self.enc_in),
+            nn.ReLU(),
+            nn.Linear(self.enc_in, self.enc_in)
+        )
+        
 
     def forward(self, x, index):
         removed_long_patterns = self.long_patterns_selector(index, self.seq_len)
         mean = torch.mean(removed_long_patterns, dim=1, keepdim=True)
-        removed_long_patterns = self.channel_mask * (removed_long_patterns - mean)
-        x = x - removed_long_patterns 
-
+        if self.use_revin:
+            removed_long_patterns = self.channel_mask * (removed_long_patterns - mean)
+        else:
+            removed_long_patterns = self.channel_mask * removed_long_patterns
+        x = x - removed_long_patterns
         if self.use_revin:
             seq_mean = torch.mean(x, dim=1, keepdim=True)
             x = x - seq_mean
@@ -49,8 +59,12 @@ class Model(nn.Module):
         y = self.model((x).permute(0, 2, 1)).permute(0, 2, 1)
         
         restored_long_patterns = self.long_patterns_selector(index + self.seq_len, self.pred_len)
-        restored_long_patterns = self.channel_mask * (restored_long_patterns - mean)
-        y = y + restored_long_patterns 
+        if self.use_revin:
+            restored_long_patterns = self.channel_mask * (restored_long_patterns - mean)
+        else:
+            restored_long_patterns = self.channel_mask * restored_long_patterns
+
+        y = y + restored_long_patterns
         
         if self.use_revin:
             y = y + seq_mean

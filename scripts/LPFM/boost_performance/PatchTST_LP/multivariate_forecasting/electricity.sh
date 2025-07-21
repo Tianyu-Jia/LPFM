@@ -1,11 +1,3 @@
-if [ ! -d "./logs" ]; then
-    mkdir ./logs
-fi
-
-if [ ! -d "./logs/LongForecasting" ]; then
-    mkdir ./logs/LongForecasting
-fi
-
 model_name=PatchTST_LP
 
 root_path_name=./dataset/
@@ -44,7 +36,7 @@ do
       --train_epochs 30\
       --patience 10\
       --Q_s 96 \
-      --threshold 0.05\
+      --threshold 0.01\
       --lradj 'TST'\
       --pct_start 0.2\
       --itr 1 --batch_size 32 --learning_rate 0.0001

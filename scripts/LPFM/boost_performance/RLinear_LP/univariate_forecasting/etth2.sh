@@ -5,11 +5,9 @@ data_path_name=ETTh2.csv
 model_id_name=ETTh2
 data_name=ETTh2
 
-model_type='linear'
 seq_len=96
-for pred_len in 336
+for pred_len in 336 720 1440 2160
 do
-# for random_seed in 2024 2025 2026 2027 2028
 for random_seed in 2021
 do
     python -u run.py \
@@ -25,7 +23,6 @@ do
       --pred_len $pred_len \
       --enc_in 1 \
       --Q_s 24 \
-      --model_type $model_type \
       --train_epochs 30 \
       --patience 20 \
       --itr 1 --batch_size 128 --learning_rate 0.01 --random_seed $random_seed

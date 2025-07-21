@@ -1,12 +1,13 @@
-model_name=LPFM
+model_name=CycleNet_LP
 
 root_path_name=./dataset/
-data_path_name=ETTh2.csv
-model_id_name=ETTh2
-data_name=ETTh2
+data_path_name=ETTm1.csv
+model_id_name=ETTm1
+data_name=ETTm1
 
-seq_len=336
-for pred_len in 336 720 1440 2160 
+model_type='linear'
+seq_len=96
+for pred_len in 336 720 1440 2160
 do
 for random_seed in 2021
 do
@@ -22,10 +23,12 @@ do
       --seq_len $seq_len \
       --pred_len $pred_len \
       --enc_in 1 \
-      --Q_s 24 \
+      --cycle 96 \
+      --Q_s 96 \
+      --T_year 35040\
+      --model_type $model_type \
       --train_epochs 30 \
       --patience 20 \
-      --use_revin 0\
-      --itr 1 --batch_size 32 --learning_rate 0.01 --random_seed $random_seed
+      --itr 1 --batch_size 256 --learning_rate 0.01 --random_seed $random_seed
 done
 done

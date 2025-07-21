@@ -18,6 +18,7 @@ def data_provider(args, flag):
         shuffle_flag = False
         drop_last = False
         batch_size = args.batch_size
+        # batch_size = 32
         freq = args.freq
     elif flag == 'pred':
         shuffle_flag = False
