@@ -6,12 +6,12 @@ model_id_name=ETTh2
 data_name=ETTh2
 
 seq_len=96
-for pred_len in 336 720 1440 2160 
+for pred_len in 336 720 1440 2160
 do
-for random_seed in 2021
+for random_seed in 2021 2022 2023 2024 2025
 do
     python -u run.py \
-      --is_training 1 \
+      --is_training 0 \
       --root_path $root_path_name \
       --data_path $data_path_name \
       --model_id $model_id_name'_'$seq_len'_'$pred_len \

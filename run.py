@@ -2,6 +2,7 @@ import argparse
 import os
 import torch
 from exp.exp_main import Exp_Main
+# from exp.exp_main_CDFM import Exp_Main_CDFM
 import random
 import numpy as np
 import time
@@ -35,6 +36,7 @@ parser.add_argument('--pred_len', type=int, default=96, help='prediction sequenc
 
 # LPFM
 parser.add_argument('--Q_s', type=int, default=24, help='cycle length for LP')
+parser.add_argument('--Q_l', type=int, default=0, help='cycle length for LP')
 parser.add_argument('--T_year', type=int, default=8760, help='the total number of time points within a year')
 parser.add_argument('--threshold', type=float, default=0.6, help='a predefined R² value to determine whether a channel exhibits a significant annual cycle.')
 parser.add_argument('--n', type=int, default=1, help='multiplier of the dominant period to ensure stable least squares estimation')
@@ -111,6 +113,15 @@ parser.add_argument('--use_multi_gpu', action='store_true', help='use multiple g
 parser.add_argument('--devices', type=str, default='0,1', help='device ids of multile gpus')
 parser.add_argument('--test_flop', action='store_true', default=False, help='See utils/tools for usage')
 
+
+parser.add_argument('--alpha', type=float, default=1, help='selected channel Ratio')
+parser.add_argument('--init_type', type=int, default=0, help='gamma parameter initialization way')
+parser.add_argument('--is_shifted', type=bool, help='is the channels distribution shifted. True 1 False 0')
+parser.add_argument('--pre_epochs', type=int, default=1, help='train epochs')
+parser.add_argument('--model_type_cdfm', type=str, default='linear', help='stationary model type, options: [linear, mlp]')
+
+parser.add_argument('--x_mark_enc', )
+
 args = parser.parse_args()
 
 # random seed
@@ -150,6 +161,14 @@ if args.is_training:
         exp = Exp(args)  # set experiments
         train_time = time.time()
         print('>>>>>>>start training : {}>>>>>>>>>>>>>>>>>>>>>>>>>>'.format(setting))
+        
+        # if args.pre_epochs != 0:
+        #     args.is_shifted = torch.zeros((args.enc_in), dtype=torch.bool)
+        #     args.is_shifted = exp.train(setting, True)
+        #     # print(args.is_shifted)
+        #     print(torch.nonzero(args.is_shifted)+1)
+        #     # exit()
+        #     exp = Exp(args) 
         exp.train(setting)
         
         print('train time: ', time.time() - train_time)

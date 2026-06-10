@@ -1,3 +1,4 @@
+from collections import Counter
 import pandas as pd
 from data_provider.data_factory import data_provider
 from exp.exp_basic import Exp_Basic
@@ -16,7 +17,8 @@ import warnings
 import matplotlib.pyplot as plt
 import torch.nn.functional as F
 from scipy.optimize import curve_fit
-
+import pywt
+from statsmodels.tsa.stattools import adfuller
 
 warnings.filterwarnings('ignore')
 
@@ -60,8 +62,8 @@ class Exp_Main(Exp_Basic):
             channel_mask.append(has_periodicity.reshape(1, -1))
 
         channel_mask = np.concatenate(channel_mask, axis=0).T
-        # print(channel_mask)
-        # exit()
+        if self.args.features == 'S':
+            channel_mask[0]=True
         return torch.tensor(channel_mask).to(self.device)
 
     def _get_long_patterns(self, val_test_len=0):
@@ -90,9 +92,13 @@ class Exp_Main(Exp_Basic):
             amps[0] = 0.0
             top_index = torch.argmax(amps)
             period = data.shape[0] // top_index
-    
-        Q_l = self.args.n*period.item()
-       
+
+        if self.args.Q_l == 0:
+            Q_l = self.args.n*period.item()
+        else:
+            Q_l = self.args.n*self.args.Q_l
+        
+
         self.args.Q_l = Q_l
         data = data[:int(data.shape[0]/Q_l)*Q_l]
         
@@ -103,14 +109,12 @@ class Exp_Main(Exp_Basic):
             for c in range(self.args.enc_in):
                 X = data[:-1,:,c]
                 next_X =  data[1:,:,c]
-                X = X - torch.mean(X, dim=1,keepdim=True)
+                X = X - torch.mean(X, dim=1,keepdim=True)                
                 W_c = torch.linalg.pinv(X) @ next_X
                 W.append(W_c.reshape(1, -1, Q_l))
                 
             W = np.concatenate(W, axis=0)
             W = torch.tensor(W)
-            # print(W.shape)
-            # exit()
 
             num = int(np.ceil(val_test_len / (self.args.Q_s * Q_l))) + 1
             res = []
@@ -120,7 +124,8 @@ class Exp_Main(Exp_Basic):
                 for i in range(num):
                     norm_X = X - torch.mean(X, dim=0,keepdim=True)
                     Y = torch.matmul(norm_X, W[c,:,:])
-                    Y = Y + torch.mean(X, dim=0,keepdim=True)
+                    Y = Y + torch.mean(X, dim=0,keepdim=True) 
+                
                     res_c.append(Y.reshape(1,-1))
                     X = Y
                 res_c =  np.concatenate(res_c, axis=0) 
@@ -145,6 +150,57 @@ class Exp_Main(Exp_Basic):
      
             res_ = np.concatenate(res, axis=-1) 
             res = np.concatenate([data, res_], axis=0)
+            
+
+        # ---- Analysis of Extracted Long-term Patterns ----
+        # all_data = np.concatenate([train_data.data_x, val_data.data_x, test_data.data_x], axis=0)
+        # all_data = all_data[:int(all_data.shape[0]/self.args.Q_s)*self.args.Q_s]
+        # all_data = all_data.reshape(-1, self.args.Q_s, n)
+        # all_data = torch.tensor(all_data).float()
+        # all_data = torch.mean(all_data, dim=1) 
+        # smoother = series_decomp(25)
+        # all_data = all_data.unsqueeze(0)
+        # _, all_data = smoother(all_data)
+        # all_data = all_data.squeeze(0)
+        # all_data = all_data[:int(all_data.shape[0]/Q_l)*Q_l]
+        # all_data = all_data.reshape(-1, Q_l, n)
+
+        # ---- Pearson ----
+        # linear_corr = []
+        # for i in range(n):
+        #     x = all_data[:-1,:, i].reshape(-1)
+        #     y = all_data[1:,:, i].reshape(-1)
+        #     print(x.shape)
+        #     r = torch.corrcoef(torch.stack([x, y]))[0, 1]  # Pearson correlation
+        #     linear_corr.append(r.item())
+        # linear_corr = np.array(linear_corr)  
+        # print(linear_corr)
+
+        # ---- ADF p-value ----
+        # p_values = []
+        # for i in range(n):
+        #     result = adfuller(all_data[:,i].numpy())
+        #     p_values.append(result[1])  # p-value
+        # print(p_values)
+        # ---- Analysis of Extracted Long-term Patterns ----
+
+        # ---- Visualization of the transfer matrix ----
+        # W_c = W[0].detach().cpu().numpy()  
+
+        # print(W.shape)
+        # plt.figure(figsize=(9, 7))
+        # plt.imshow(W_c, aspect='auto', cmap='viridis')
+        # plt.xlabel('Current Cycle Time Step', fontsize=18)
+        # plt.ylabel('Previous Cycle Time Step', fontsize=18)
+
+        # plt.colorbar(shrink=0.9).ax.tick_params(labelsize=16)
+        # plt.xticks(fontsize=16)
+        # plt.yticks(fontsize=16)
+        # plt.tick_params(axis='both', which='major', labelsize=16)
+        # plt.tight_layout()
+        # plt.savefig('./fig/Electricity.pdf')
+        # ---- Visualization of the transfer matrix ----
+
         return torch.tensor(res).to(self.device)
       
 
@@ -438,14 +494,14 @@ class Exp_Main(Exp_Basic):
                 true = batch_y  # batch_y.detach().cpu().numpy()  # .squeeze()
                 preds.append(pred)
                 trues.append(true)
-                # inputx.append(batch_x.detach().cpu().numpy())
+                inputx.append(batch_x.detach().cpu().numpy())
                 
-                if i % 1 == 0:
+                if i % 20 == 0:
                     for j in range(self.args.enc_in):
                         input = batch_x.detach().cpu().numpy()
                         gt = np.concatenate((input[0, :, j], true[0, :, j]), axis=0)
                         pd = np.concatenate((input[0, :, j], pred[0, :, j]), axis=0)
-                        # visual(gt, pd, os.path.join(folder_path, str(i) + '_' +str(j) + '.pdf'))
+                        visual(gt, pd, os.path.join(folder_path, str(i) + '_' +str(j) + '.pdf'))
                         # np.savetxt(os.path.join(folder_path, str(i) +'_'+str(j) + '.txt'), pd)
                         # np.savetxt(os.path.join(folder_path, str(i) +'_'+str(j) + 'true.txt'), gt)
 
@@ -454,11 +510,11 @@ class Exp_Main(Exp_Basic):
             exit()
         preds = np.concatenate(preds, axis=0)
         trues = np.concatenate(trues, axis=0)
-        # inputx = np.concatenate(inputx, axis=0)
+        inputx = np.concatenate(inputx, axis=0)
 
         preds = preds.reshape(-1, preds.shape[-2], preds.shape[-1])
         trues = trues.reshape(-1, trues.shape[-2], trues.shape[-1])
-        # inputx = inputx.reshape(-1, inputx.shape[-2], inputx.shape[-1])
+        inputx = inputx.reshape(-1, inputx.shape[-2], inputx.shape[-1])
 
         # result save
         folder_path = './results/' + setting + '/'

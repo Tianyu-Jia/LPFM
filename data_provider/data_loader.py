@@ -50,7 +50,8 @@ class Dataset_ETT_hour(Dataset):
 
         border1s = [0, 12 * 30 * 24 - self.seq_len, 12 * 30 * 24 + 4 * 30 * 24 - self.seq_len]
         border2s = [12 * 30 * 24, 12 * 30 * 24 + 4 * 30 * 24, 12 * 30 * 24 + 8 * 30 * 24]
-        # border2s = [12 * 30 * 24, 12 * 30 * 24 + 6 * 30 * 24, 17420]
+        
+        # border2s = [12 * 30 * 24, 12 * 30 * 24 + 6 * 30 * 24, -1]
         
         if self.set_type == 3:
             border1 = border1s[0]
@@ -71,6 +72,7 @@ class Dataset_ETT_hour(Dataset):
             train_data = df_data[border1s[0]:border2s[0]]
             self.scaler.fit(train_data.values)
             data = self.scaler.transform(df_data.values)
+            origin_data = df_data.values
         else:
             data = df_data.values
 
@@ -89,6 +91,7 @@ class Dataset_ETT_hour(Dataset):
         self.data_x = data[border1:border2]
         self.data_y = data[border1:border2]
         self.data_stamp = data_stamp
+        self.origin_data_x = origin_data[border1:border2]
 
         self.index = (np.arange(len(data)))[border1:border2]
 
@@ -152,6 +155,9 @@ class Dataset_ETT_minute(Dataset):
 
         border1s = [0, 12 * 30 * 24 * 4 - self.seq_len, 12 * 30 * 24 * 4 + 4 * 30 * 24 * 4 - self.seq_len]
         border2s = [12 * 30 * 24 * 4, 12 * 30 * 24 * 4 + 4 * 30 * 24 * 4, 12 * 30 * 24 * 4 + 8 * 30 * 24 * 4]
+        # border2s = [12 * 30 * 24 * 4, 12 * 30 * 24 * 4 + 4 * 30 * 24 * 4, -1]
+
+        
         border1 = border1s[self.set_type]
         border2 = border2s[self.set_type]
 
@@ -165,6 +171,7 @@ class Dataset_ETT_minute(Dataset):
             train_data = df_data[border1s[0]:border2s[0]]
             self.scaler.fit(train_data.values)
             data = self.scaler.transform(df_data.values)
+            origin_data = df_data.values
         else:
             data = df_data.values
 
@@ -185,6 +192,7 @@ class Dataset_ETT_minute(Dataset):
         self.data_x = data[border1:border2]
         self.data_y = data[border1:border2]
         self.data_stamp = data_stamp
+        self.origin_data_x = origin_data[border1:border2]
 
         self.index = (np.arange(len(data)))[border1:border2]
 
@@ -261,6 +269,8 @@ class Dataset_Custom(Dataset):
         border1 = border1s[self.set_type]
         border2 = border2s[self.set_type]
 
+        # print(border1s, border2s)
+
         if self.features == 'M' or self.features == 'MS':
             cols_data = df_raw.columns[1:]
             df_data = df_raw[cols_data]
@@ -270,6 +280,7 @@ class Dataset_Custom(Dataset):
         if self.scale:
             train_data = df_data[border1s[0]:border2s[0]]
             self.scaler.fit(train_data.values)
+            origin_data = df_data.values
             # print(self.scaler.mean_)
             # exit()
             data = self.scaler.transform(df_data.values)
@@ -291,6 +302,7 @@ class Dataset_Custom(Dataset):
         self.data_x = data[border1:border2]
         self.data_y = data[border1:border2]
         self.data_stamp = data_stamp
+        self.origin_data_x = origin_data[border1:border2]
 
         self.index = (np.arange(len(data)))[border1:border2]
         
@@ -315,6 +327,8 @@ class Dataset_Custom(Dataset):
 
     def inverse_transform(self, data):
         return self.scaler.inverse_transform(data)
+
+
 
 
 ## TODO add cycle
