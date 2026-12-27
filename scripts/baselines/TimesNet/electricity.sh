@@ -34,7 +34,7 @@ python -u run.py \
   --model_id ECL_96_720 \
   --model $model_name \
   --data custom \
-  --features SM \
+  --features S \
   --seq_len 96 \
   --label_len 48 \
   --pred_len 720 \
@@ -57,7 +57,7 @@ python -u run.py \
   --model_id ECL_96_1440 \
   --model $model_name \
   --data custom \
-  --features SM \
+  --features S \
   --seq_len 96 \
   --label_len 48 \
   --pred_len 1440 \
@@ -80,7 +80,7 @@ python -u run.py \
   --model_id ECL_96_2160\
   --model $model_name \
   --data custom \
-  --features SM \
+  --features S \
   --seq_len 96 \
   --label_len 48 \
   --pred_len 2160 \

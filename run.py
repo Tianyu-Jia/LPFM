@@ -10,7 +10,7 @@ import time
 parser = argparse.ArgumentParser(description='Model family for Time Series Forecasting')
 
 # random seed
-parser.add_argument('--random_seed', type=int, default=2024, help='random seed')
+parser.add_argument('--random_seed', type=int, default=2021, help='random seed')
 
 # basic config
 parser.add_argument('--is_training', type=int, required=True, default=1, help='status')

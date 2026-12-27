@@ -37,12 +37,6 @@ class Model(nn.Module):
         
         self.model = nn.Linear(self.seq_len, self.pred_len)
 
-        self.pattern_adjuster = nn.Sequential(
-            nn.Linear(self.enc_in, self.enc_in),
-            nn.ReLU(),
-            nn.Linear(self.enc_in, self.enc_in)
-        )
-        
 
     def forward(self, x, index):
         removed_long_patterns = self.long_patterns_selector(index, self.seq_len)

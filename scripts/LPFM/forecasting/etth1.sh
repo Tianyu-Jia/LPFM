@@ -7,7 +7,7 @@ data_name=ETTh1
 
 
 seq_len=96
-for pred_len in 336 720 1440 2160 
+for pred_len in 336 720 2440 2160 
 do
 for random_seed in 2021 2022 2023 2024 2025
 do
@@ -23,7 +23,7 @@ do
       --seq_len $seq_len \
       --pred_len $pred_len \
       --enc_in 1 \
-      --Q_s 24 \
+      --Q_s 96 \
       --train_epochs 30 \
       --patience 10 \
       --itr 1 --batch_size 32 --learning_rate 0.01 --random_seed $random_seed

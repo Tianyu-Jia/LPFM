@@ -19,10 +19,10 @@ do
       --model_id $model_id_name_$seq_len'_'$pred_len \
       --model $model_name \
       --data $data_name \
-      --features M \
+      --features S \
       --seq_len $seq_len \
       --pred_len $pred_len \
-      --enc_in 7 \
+      --enc_in 1 \
       --e_layers 3 \
       --n_heads 4 \
       --d_model 16 \

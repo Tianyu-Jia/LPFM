@@ -12,7 +12,7 @@ do
 for random_seed in 2021 2022 2023 2024 2025
 do
     python -u run.py \
-      --is_training 0 \
+      --is_training 1 \
       --root_path $root_path_name \
       --data_path $data_path_name \
       --model_id $model_id_name'_'$seq_len'_'$pred_len \

@@ -141,7 +141,7 @@ class Exp_Main(Exp_Basic):
                 res_c = []
                 for i in range(num):
                     if i >= data.shape[0]:
-                        X = data[-1,:,c]
+                        X = data[-1,:,c]  
                     else:
                         X = data[i,:,c]
                     res_c.append(X.reshape(1,-1))
@@ -190,15 +190,16 @@ class Exp_Main(Exp_Basic):
         # print(W.shape)
         # plt.figure(figsize=(9, 7))
         # plt.imshow(W_c, aspect='auto', cmap='viridis')
-        # plt.xlabel('Current Cycle Time Step', fontsize=18)
-        # plt.ylabel('Previous Cycle Time Step', fontsize=18)
+        # plt.xlabel('Current Cycle Time Step', fontsize=22)
+        # plt.ylabel('Previous Cycle Time Step', fontsize=22)
 
-        # plt.colorbar(shrink=0.9).ax.tick_params(labelsize=16)
-        # plt.xticks(fontsize=16)
-        # plt.yticks(fontsize=16)
-        # plt.tick_params(axis='both', which='major', labelsize=16)
+        # plt.colorbar(shrink=0.9).ax.tick_params(labelsize=20)
+        # plt.xticks(fontsize=22)
+        # plt.yticks(fontsize=22)
+        # plt.tick_params(axis='both', which='major', labelsize=22)
         # plt.tight_layout()
-        # plt.savefig('./fig/Electricity.pdf')
+        # plt.savefig('./fig/Climate.pdf')
+        # exit()
         # ---- Visualization of the transfer matrix ----
 
         return torch.tensor(res).to(self.device)
